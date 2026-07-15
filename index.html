@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام إدارة المهام</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .task-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; align-items: center; }
+        .done { text-decoration: line-through; color: #888; }
+        #appContent { display: none; }
+        #loginBox { text-align: center; }
+        input, button { width: 100%; padding: 10px; margin: 5px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- شاشة الدخول -->
+    <div id="loginBox">
+        <h3>تسجيل الدخول</h3>
+        <input type="password" id="passInput" placeholder="أدخل كلمة السر">
+        <button onclick="checkLogin()">دخول</button>
+    </div>
+
+    <!-- المحتوى الفعلي -->
+    <div id="appContent">
+        <select id="langSwitcher" onchange="renderTasks()">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+            <option value="hi">हिन्दी</option>
+            <option value="it">Italiano</option>
+        </select>
+        <h2 id="title">مهام الموظفين</h2>
+        <input type="text" id="taskInput" placeholder="اكتب المهمة...">
+        <button id="addBtn" onclick="addTask()">إضافة</button>
+        <div id="taskList"></div>
+    </div>
+</div>
+
+<script>
+    // كلمة السر
+    function checkLogin() {
+        if (document.getElementById("passInput").value === "Yas@ac2018") {
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("appContent").style.display = "block";
+            renderTasks();
+        } else { alert("كلمة السر خاطئة!"); }
+    }
+
+    const translations = {
+        ar: { title: "مهام الموظفين", add: "إضافة", done: "إنجاز", completed: "تم ✓" },
+        en: { title: "Employee Tasks", add: "Add", done: "Done", completed: "Done ✓" },
+        tr: { title: "Personel Görevleri", add: "Ekle", done: "Tamamla", completed: "Tamamlandı ✓" },
+        hi: { title: "कर्मचारी कार्य", add: "जोड़ें", done: "पूर्ण", completed: "पूर्ण ✓" },
+        it: { title: "Compiti dei dipendenti", add: "Aggiungi", done: "Fatto", completed: "Completato ✓" }
+    };
+
+    function addTask() {
+        let input = document.getElementById("taskInput");
+        if (!input.value) return;
+        let tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
+        tasks.push({ id: Date.now(), text: input.value, done: false });
+        localStorage.setItem("myTasks", JSON.stringify(tasks));
+        input.value = "";
+        renderTasks();
+    }
+
+    function markDone(id) {
+        let tasks = JSON.parse(localStorage.getItem("myTasks"));
+        tasks = tasks.map(t => t.id === id ? {...t, done: true} : t);
+        localStorage.setItem("myTasks", JSON.stringify(tasks));
+        renderTasks();
+    }
+
+    function renderTasks() {
+        let list = document.getElementById("taskList");
+        list.innerHTML = "";
+        let tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
+        let lang = document.getElementById("langSwitcher").value;
+        let t = translations[lang];
+
+        tasks.forEach(task => {
+            let div = document.createElement("div");
+            div.className = "task-item " + (task.done ? "done" : "");
+            div.innerHTML = `
+                <span>${task.text}</span>
+                ${!task.done ? `<button onclick="markDone(${task.id})" style="width:auto">${t.done}</button>` : `<span>${t.completed}</span>`}
+            `;
+            list.appendChild(div);
+        });
+    }
+</script>
+</body>
+</html>
